@@ -1,0 +1,19 @@
+{
+	"report-list" : ["user_details"],
+	"report-config-user_details": {
+		"type": "sql",
+		"label": "User Details",
+		"visible": true,
+		"category": "",
+		"download": true,
+		"roles_access": "",
+		"roles_download": "",
+		"as_image": false
+	},
+	"report-data-user_details": {
+		"sql_desc": "All system users, including role and DAG membership.",
+		"sql_query": "SELECT DISTINCT uri.username AS 'User Name', \n       CONCAT(ui.user_firstname, ' ' ,ui.user_lastname) AS 'Full Name', \n       uro.role_name AS 'User Role'  , \n       ui.user_email AS 'User Email',\n       if(dag.group_id, dag.group_name, 'All') AS 'DAG Membership'\nFROM redcap_user_rights as uri\nLEFT JOIN redcap_user_roles as uro ON uro.project_id = uri.project_id AND uro.role_id = uri.role_id\nLEFT JOIN redcap_data_access_groups as dag ON dag.project_id = uri.project_id AND dag.group_id = uri.group_id\nLEFT JOIN redcap_user_information as ui ON ui.username = uri.username\nWHERE uri.project_id=$$PROJECT$$\nORDER BY uro.role_name, dag.group_id;",
+		"sql_type": "normal",
+		"sql_cols": ""
+	}
+}

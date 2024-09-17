@@ -1,0 +1,19 @@
+{
+	"report-list" : ["calculated_fields"],
+	"report-config-calculated_fields": {
+		"type": "sql",
+		"label": "Calculated Fields",
+		"visible": true,
+		"category": "",
+		"download": true,
+		"roles_access": "",
+		"roles_download": "",
+		"as_image": false
+	},
+	"report-data-calculated_fields": {
+		"sql_desc": "Displays all variables that are 'Calculated Fields'.\nField type = 'Calculated field', or @CALCDATE or @CALCTEXT action tag used.",
+		"sql_query": "SELECT 'Calculated Field' as \"Data Category\",\n       form_name as \"Form Name\",\n       element_label as \"Variable Label\",\n       field_name as \"Field Name\",\n       IF( element_type = 'calc',\n           element_enum, \n           IF( INSTR(misc, '@CALCDATE') > 0,\n               IF( INSTR(MID(misc, LOCATE('@CALCDATE', misc)+1, LENGTH(misc) - LOCATE('@CALCDATE', misc)), '@') > 0,\n                   MID(misc, LOCATE('@CALCDATE', misc), LOCATE('@', MID(misc, LOCATE('@CALCDATE', misc)+1, LENGTH(misc) - LOCATE('@CALCDATE', misc)))),\n                   MID(misc, LOCATE('@CALCDATE', misc)+1, LENGTH(misc) - LOCATE('@CALCDATE', misc))), \n               IF( INSTR(misc, '@CALCTEXT') > 0,\n                   IF( INSTR(MID(misc, LOCATE('@CALCTEXT', misc)+1, LENGTH(misc) - LOCATE('@CALCTEXT', misc)), '@') > 0,\n                       MID(misc, LOCATE('@CALCTEXT', misc), LOCATE('@', MID(misc, LOCATE('@CALCTEXT', misc)+1, LENGTH(misc) - LOCATE('@CALCTEXT', misc)))),\n                       MID(misc, LOCATE('@CALCTEXT', misc)+1, LENGTH(misc) - LOCATE('@CALCTEXT', misc))),\n                   '') ) ) as Derivation\nFROM redcap_metadata\nWHERE project_id = $$PROJECT$$\n      -- AND INSTR(ifnull(misc, ''), '@HIDDEN') = 0 \n      AND ( INSTR(misc, '@CALCDATE') <> 0 OR INSTR(misc, '@CALCTEXT') <> 0 OR element_type = 'calc' )",
+		"sql_type": "normal",
+		"sql_cols": ""
+	}
+}

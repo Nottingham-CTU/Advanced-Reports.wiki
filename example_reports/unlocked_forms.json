@@ -1,0 +1,19 @@
+{
+	"report-list" : ["unlocked_forms"],
+	"report-config-unlocked_forms": {
+		"type": "sql",
+		"label": "Forms Not Locked",
+		"visible": true,
+		"category": "",
+		"download": true,
+		"roles_access": "",
+		"roles_download": "",
+		"as_image": false
+	},
+	"report-data-unlocked_forms": {
+		"sql_desc": "Displays a list of forms that are not soft-locked\nNote: if no data has been entered in the form, i.e. form has never been saved, then the form will not appear in this list.",
+		"sql_query": "SELECT DISTINCT CONCAT('<a href=\"', $$WEBROOT$$, '/DataEntry/record_home.php?pid=', records.project_id, '&id=', records.record, '\">', records.record, '</a>')\n         AS \"Participant ID\",\n       CONCAT('<a href=\"', $$WEBROOT$$, '/DataEntry/index.php?pid=', records.project_id, '&id=', records.record, '&page=', metadata.form_name,\n              '&event_id=', data.event_id, '&instance=', IFNULL(data.instance, 1), '\">', metadata.form_name, '</a>') AS 'Form name',\n       IFNULL(data.instance, '1') AS 'Form Instance'\nFROM redcap_record_list as records\nINNER JOIN redcap_metadata as metadata ON  metadata.project_id = records.project_id\nINNER JOIN redcap_events_forms as event_forms ON event_forms.form_name = metadata.form_name\nINNER JOIN redcap_data as data\n           ON data.project_id = records.project_id AND data.record = records.record\n           AND metadata.field_name = data.field_name AND data.event_id = event_forms.event_id\nLEFT JOIN redcap_locking_data as lock_data ON lock_data.project_id = records.project_id AND lock_data.record = records.record\n          AND lock_data.event_id = data.event_id AND lock_data.form_name = metadata.form_name\nWHERE records.project_id = $$PROJECT$$ AND lock_data.timestamp IS NULL\nORDER BY records.record, metadata.form_name, data.instance\n",
+		"sql_type": "normal",
+		"sql_cols": ""
+	}
+}

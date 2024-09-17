@@ -1,0 +1,19 @@
+{
+	"report-list" : ["user_details_audit"],
+	"report-config-user_details_audit": {
+		"type": "sql",
+		"label": "User Details Audit",
+		"visible": true,
+		"category": "",
+		"download": true,
+		"roles_access": "",
+		"roles_download": "",
+		"as_image": false
+	},
+	"report-data-user_details_audit": {
+		"sql_desc": "List of all changes to users and role and DAG membership in this project.",
+		"sql_query": "SELECT DATE_FORMAT(log.ts, '%Y-%m-%d %H:%i:%s') AS 'Change date',\n       log.user AS 'Change by user',\n       CONCAT(ui1.user_firstname, ' ' ,ui1.user_lastname) AS 'Change by full name',\n       IF(description RLIKE 'DAG Switcher|User Management', ui3.username, log.pk) AS User,\n       IF(description RLIKE 'DAG Switcher|User Management',\n          CONCAT(ui3.user_firstname, ' ', ui3.user_lastname),\n          CONCAT(ui2.user_firstname, ' ' ,ui2.user_lastname)) AS 'User full name',\n       IF(description rlike 'DAG Switcher|User Management', ui3.user_email, ui2.user_email) AS 'User email',\n       log.description AS Action,\n       log.data_values AS 'Role and DAGs'\nFROM $$LOGTABLE$$ log\nLEFT JOIN redcap_user_information as ui1 ON ui1.username = log.user\nLEFT JOIN redcap_user_information as ui2 ON ui2.username = log.pk\nLEFT JOIN redcap_user_information as ui3 ON ui3.username = REGEXP_SUBSTR(data_values, \"(?<=\\')(.*?)(?=\\')\")\nWHERE log.project_id = $$PROJECT$$\n      AND log.description LIKE '%user%'\n      AND log.description NOT LIKE '%Export users%'\n      AND log.description NOT LIKE '%Download user-role assignment%'\n      AND log.description NOT LIKE '%View project as user%'\n      AND log.description NOT LIKE '%Stop viewing project as user%'\nORDER BY log_event_id DESC;   ",
+		"sql_type": "normal",
+		"sql_cols": ""
+	}
+}
