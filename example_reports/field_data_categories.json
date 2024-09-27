@@ -1,0 +1,19 @@
+{
+	"report-list" : ["field_data_categories"],
+	"report-config-field_data_categories": {
+		"type": "sql",
+		"label": "Field Data Categories",
+		"visible": true,
+		"category": "",
+		"download": true,
+		"roles_access": "",
+		"roles_download": "",
+		"as_image": false
+	},
+	"report-data-field_data_categories": {
+		"sql_desc": "Displays all fields and the Data Category assigned.",
+		"sql_query": "SELECT REPLACE(LEFT(misc, IF(INSTR(misc, '@')>0, LOCATE('@', misc), LENGTH(misc))), '@', '') AS 'Data Category', \n       CONCAT('<a href=\"', $$WEBROOT$$, '/Design/online_designer.php?pid=', $$PROJECT$$, '&page=', form_name, '\">', form_name, '</a>') as 'Form Name',\n       element_label as 'Field Label',\n       field_name as 'Field Name',\n       IF(field_req = 1, 'Yes', 'No') as 'Field Required',\n       IF(INSTR(misc, 'Participant Identifier') > 0, 'Set', 'Not Set') as 'Participant Identifier Category',\n       IF(field_phi = 1, 'Yes', 'No') as 'Identifier Flagged in DB'\nFROM redcap_metadata\nWHERE project_id = $$PROJECT$$ AND\n      ( REPLACE( REPLACE( REPLACE ( REPLACE ( REPLACE ( REPLACE (\n        REPLACE ( REPLACE ( REPLACE ( REPLACE ( REPLACE ( REPLACE (\n        REPLACE ( REPLACE ( REPLACE ( REPLACE ( REPLACE ( REPLACE (\n        REPLACE ( REPLACE ( REPLACE ( REPLACE ( REPLACE ( REPLACE (\n        LEFT(misc, IF(INSTR(misc, '@')>0, LOCATE('@', misc), LENGTH(misc))),\n         'Primary Outcome', ''),\n         'Primary Outcome Not Primary Analysis', ''),\n         'Secondary Outcome', ''),\n         'Other Outcome', ''),\n         'Core Outcome', ''),\n         'Health Economics', ''),\n         'Participant Identifier', ''),\n         'Randomisation', ''),\n         'Eligibility', ''),\n         'Demographics', ''),\n         'Medical History', ''),\n         'Data Management', ''),\n         'Safety Data', ''),\n         'Regulatory Data', ''),\n         'Compliance Data', ''),\n         'Process Outcome', ''),\n         'Unblinding', ''),\n         'Derived', ''),\n         'Miscellaneous', ''),\n        ',',''),\n        ' ',''),\n        '@', ''), \n        '\\n', ''),\n        '\\r', '')  = '' AND REPLACE(LEFT(misc, IF(INSTR(misc, '@')>0, LOCATE('@', misc), LENGTH(misc))), '@', '') <> ''\n      OR ifnull(field_phi, '') = 1) \nORDER BY form_name",
+		"sql_type": "normal",
+		"sql_cols": ""
+	}
+}

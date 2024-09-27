@@ -1,0 +1,19 @@
+{
+	"report-list" : ["free_text_fields"],
+	"report-config-free_text_fields": {
+		"type": "sql",
+		"label": "Free Text Fields",
+		"visible": true,
+		"category": "",
+		"download": true,
+		"roles_access": "",
+		"roles_download": "",
+		"as_image": false
+	},
+	"report-data-free_text_fields": {
+		"sql_desc": "Displays all free text fields not flagged as 'Identifier' for easy review.",
+		"sql_query": "SELECT DISTINCT record,\n       concat('<a href=\"', $$WEBROOT$$, 'DataEntry/index.php?pid=', $$PROJECT$$, '&id=', record, '&page=', m.form_name,\n              '&event_id=', d.event_id, '&instance=', ifnull(d.instance,''), '\">', m.form_name,'</a>') AS form_name,\n       em.descrip AS event,\n       ifnull(d.instance,1) AS instance,\n       d.field_name,\n       m.element_label,\n       d.value\nFROM $$DATATABLE$$ d\n     INNER JOIN redcap_metadata m\n     ON d.field_name = m.field_name AND d.project_id = m.project_id\n     INNER JOIN redcap_events_metadata em\n     ON d.event_id = em.event_id\nWHERE d.project_id = $$PROJECT$$\n      AND m.element_type IN ('textarea', 'text')\n      AND isnull(m.element_validation_type)\n      AND m.misc NOT LIKE ('%@HIDDEN%')\n    -- exclusion list may need updating in each project.\n      AND m.field_name NOT IN ('record_id')\n      AND m.field_phi is null\nORDER BY d.value",
+		"sql_type": "normal",
+		"sql_cols": ""
+	}
+}
